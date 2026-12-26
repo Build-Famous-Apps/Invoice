@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InvoiceKit - Professional invoices in under a minute</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">IK</span> <span class="brand-name">InvoiceKit</span></div>
+    <div class="top-actions">
+      <button type="button" class="btn btn-ghost" id="newBtn">New invoice</button>
+      <button type="button" class="btn btn-primary" id="pdfBtn">Download PDF</button>
+    </div>
+  </header>
+
+  <p class="banner" id="banner" role="status" aria-live="polite" hidden></p>
+
+  <main class="layout">
+    <!-- ======================= EDITOR ======================= -->
+    <form class="editor" id="editor" autocomplete="off" novalidate>
+      <section class="card">
+        <h2>Your business</h2>
+        <div class="logo-row">
+          <div class="logo-box" id="logoBox">
+            <img id="logoImg" alt="Your logo" hidden>
+            <span id="logoEmpty">No logo</span>
+          </div>
+          <div class="logo-actions">
+            <label class="btn btn-ghost btn-sm" for="logoInput">Upload logo</label>
+            <input type="file" id="logoInput" accept="image/png,image/jpeg,image/webp" class="sr-only">
+            <button type="button" class="btn btn-link btn-sm" id="logoRemove" hidden>Remove</button>
+            <p class="hint">PNG or JPG, up to 2 MB.</p>
+          </div>
+        </div>
+        <div class="grid2">
+          <label class="field span2">Business name<input id="bizName" maxlength="80" placeholder="Acme Studio"></label>
+          <label class="field span2">Address<textarea id="bizAddress" rows="2" maxlength="300" placeholder="12 MG Road, Nagpur 440001"></textarea></label>
+          <label class="field">Email<input id="bizEmail" type="email" maxlength="120" placeholder="hello@acme.com"></label>
+          <label class="field">Phone<input id="bizPhone" maxlength="40" placeholder="+91 98765 43210"></label>
+          <label class="field">Brand colour
+            <span class="color-row"><input id="brandColor" type="color" value="#e63946"><span id="brandHex">#E63946</span></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Bill to</h2>
+        <div class="grid2">
+          <label class="field span2">Client name<input id="cliName" maxlength="80" placeholder="Client Company Ltd"></label>
+          <label class="field span2">Address<textarea id="cliAddress" rows="2" maxlength="300" placeholder="Client address"></textarea></label>
+          <label class="field span2">Email<input id="cliEmail" type="email" maxlength="120" placeholder="accounts@client.com"></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Invoice details</h2>
+        <div class="grid2">
+          <label class="field">Invoice number<input id="invNumber" maxlength="30"></label>
+          <label class="field">Currency
+            <select id="currency">
+              <option value="INR">INR - Indian rupee</option>
+              <option value="USD">USD - US dollar</option>
+              <option value="EUR">EUR - Euro</option>
+              <option value="GBP">GBP - British pound</option>
+              <option value="AUD">AUD - Australian dollar</option>
+              <option value="CAD">CAD - Canadian dollar</option>
+              <option value="AED">AED - UAE dirham</option>
+              <option value="SGD">SGD - Singapore dollar</option>
+            </select>
+          </label>
+          <label class="field">Issue date<input id="issueDate" type="date"></label>
+          <label class="field">Due date<input id="dueDate" type="date"></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Items</h2>
+        <div class="items-head" aria-hidden="true">
+          <span>Description</span><span>Qty</span><span>Rate</span><span>Amount</span><span></span>
+        </div>
+        <div id="items"></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="addItem">+ Add item</button>
+        <div class="grid2 totals-inputs">
+          <label class="field">Discount %<input id="discount" type="number" min="0" max="100" step="0.01" inputmode="decimal"></label>
+          <label class="field">Tax %<input id="taxRate" type="number" min="0" max="100" step="0.01" inputmode="decimal"></label>
+          <label class="field span2">Tax label<input id="taxLabel" maxlength="20" placeholder="Tax"></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Notes and payment details</h2>
+        <label class="field">Shown at the bottom of the invoice
+          <textarea id="notes" rows="3" maxlength="600" placeholder="Bank: HDFC Bank, A/C 1234567890, IFSC HDFC0000123&#10;UPI: acme@okhdfc&#10;Thank you for your business!"></textarea>
+        </label>
+      </section>
+    </form>
+
+    <!-- ======================= PREVIEW ======================= -->
+    <section class="preview-wrap" aria-label="Invoice preview">
+      <div class="preview-label">Live preview</div>
+      <div class="paper" id="paper">
+        <div class="p-bar" id="pBar"></div>
+        <div class="p-head">
+          <div class="p-biz">
+            <img id="pLogo" class="p-logo" alt="" hidden>
+            <div class="p-biz-name" id="pBizName"></div>
+            <div class="p-muted p-pre" id="pBizDetails"></div>
+          </div>
+          <div class="p-title-block">
+            <div class="p-title" id="pTitle">INVOICE</div>
+            <div class="p-meta" id="pMeta"></div>
+          </div>
+        </div>
+        <div class="p-billto">
+          <div class="p-label">Bill to</div>
+          <div class="p-cli-name" id="pCliName"></div>
+          <div class="p-muted p-pre" id="pCliDetails"></div>
+        </div>
+        <table class="p-table">
+          <thead><tr><th>#</th><th>Description</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead>
+          <tbody id="pItems"></tbody>
+        </table>
+        <div class="p-totals" id="pTotals"></div>
+        <div class="p-notes p-pre" id="pNotes"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="dialog" hidden>
+    <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <h2 id="dialogTitle"></h2>
+      <p id="dialogText"></p>
+      <div class="modal-actions" id="dialogActions"></div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="pdf.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
